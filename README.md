@@ -4,7 +4,7 @@ Windows 노트북을 위한 **저장공간 분석·안전한 파일 정리 프�
 
 **v2.0** · Windows 10/11 (64비트) · 한국어 · 포터블 EXE
 
-> **배포 상태:** 이 저장소의 실행 파일은 [GitHub Releases](https://github.com/musclecat091029/desk_care/releases)에서 확인할 수 있습니다. v2.0 소스와 빌드는 업데이트 중이며, **실제 릴리스에 EXE가 게시되었는지 확인한 후 다운로드**하세요.
+> **Windows EXE 다운로드:** [deskcare_window_2.0.exe](https://github.com/musclecat091029/desk_care/releases/download/v2.0/deskcare_window_2.0.exe) · [GitHub v2.0 릴리스 및 SHA-256](https://github.com/musclecat091029/desk_care/releases/tag/v2.0). **현재는 코드 서명 및 Windows 실기기 종합 검증 전의 사전 출시(Pre-release)**입니다.
 
 ## 주요 기능
 

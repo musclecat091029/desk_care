@@ -1,8 +1,8 @@
-# DeskCare 1.9 사용 설명서
+# DeskCare 2.0 사용 설명서
 
 ## 1. 처음 실행
 
-1. `dist/deskcare_window_1.9.exe`를 다운로드합니다.
+1. [v2.0 GitHub 릴리스](https://github.com/musclecat091029/desk_care/releases/tag/v2.0)에서 `deskcare_window_2.0.exe`를 다운로드하고 체크섬을 확인합니다.
 2. 기존 DeskCare가 실행 중이면 종료한 후 새 파일을 실행하세요.
 3. 프로그램은 Microsoft Edge 또는 Chrome의 별도 창에서 열리도록 설계되어 있습니다.
 4. 화면의 **분석할 위치**에서 폴더를 선택하고 **선택한 폴더 분석**을 누릅니다.
