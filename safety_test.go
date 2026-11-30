@@ -52,8 +52,7 @@ func TestSafetyRules(t *testing.T) {
 		{"out of root", filepath.Join(dir, "other.jpg"), false},
 	}
 	for _, tc := range cases {
-		// Windows correctly rejects missing files when checking their attributes.
-		// Create only the expected deletable fixtures; protected paths can be absent.
+		// Windows verifies real file attributes for deletion safety.
 		if tc.canTrash {
 			if err := os.WriteFile(tc.path, []byte("sample"), 0600); err != nil {
 				t.Fatal(err)

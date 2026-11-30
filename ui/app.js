@@ -31,6 +31,7 @@ const state = {
   fileTotal:0, cleanTotal:0, filesLoading:false, apps:[], dupData:null,
   driveIndex:0, automaticScanStarted:false, toastTimer:null, dialogResolve:null,
   showProtected:true, autoProtectionEnabled:true, trashBusy:false,
+  releaseUrl:'', lastUpdateCheck:0, checkingUpdates:false,
 };
 const categoryMeta = {
   photos:{icon:'▣', color:'#a88af6', bg:'#f2ecff'}, videos:{icon:'▶',color:'#e49b57',bg:'#fff2e7'},
@@ -56,6 +57,47 @@ async function api(path,method='GET',data=undefined){
   let body;try{body=await res.json();}catch{throw new Error('연결이 끊어졌습니다. DeskCare를 다시 실행하세요.');}
   if(!res.ok)throw new Error(body.error||`요청 실패 (${res.status})`);
   return body;
+}
+// Light is deliberately the default, with the selected theme persisted locally.
+function setTheme(theme){
+  const selected=theme==='dark'?'dark':'light';
+  document.documentElement.dataset.theme=selected;
+  $('themeToggle').textContent=selected==='dark'?'☀ 라이트모드':'☾ 다크모드';
+  $('themeToggle').setAttribute('aria-label',selected==='dark'?'라이트모드로 전환':'다크모드로 전환');
+  try{localStorage.setItem('deskcare.theme',selected)}catch(_){/* disabled storage */}
+}
+function initTheme(){let theme='light';try{theme=localStorage.getItem('deskcare.theme')||'light'}catch(_){}setTheme(theme)}
+function openProtectionGuide(){
+  $('protectionAcknowledge').checked=false;
+  $('protectionConfirm').disabled=true;
+  $('protectionBackdrop').hidden=false;
+  $('protectionAcknowledge').focus();
+}
+function closeProtectionGuide(){
+  $('protectionBackdrop').hidden=true;
+  renderSafetyControls();
+}
+async function checkUpdates(manual=false){
+  if(state.checkingUpdates)return;
+  state.checkingUpdates=true;
+  $('checkUpdates').disabled=true;
+  try{
+    const data=await api('/api/updates');
+    state.lastUpdateCheck=Date.now();
+    if(data.status==='offline'){
+      if(manual)toast('GitHub에 연결할 수 없습니다. 인터넷 연결을 확인하세요.',true);
+      return;
+    }
+    if(data.updateAvailable && /^https:\/\/github\.com\/musclecat091029\/desk_care\/releases\/tag\/v?\d+\.\d+(?:\.\d+)?$/.test(data.releaseUrl||'')){
+      state.releaseUrl=data.releaseUrl;
+      $('updateBannerTitle').textContent=`DeskCare ${data.latestVersion} 업데이트가 나왔어요`;
+      $('updateBannerDetail').textContent=`현재 ${data.currentVersion} · GitHub 릴리스에 실행 파일 등록 확인`;
+      const dismissed=(()=>{try{return sessionStorage.getItem('deskcare.dismissedUpdate')}catch(_){return null}})();
+      if(manual||dismissed!==data.latestVersion)$('updateBanner').hidden=false;
+      if(manual)toast(`새 버전 ${data.latestVersion}을 확인했습니다.`);
+    }else if(manual){toast(`현재 최신 버전(${data.currentVersion})을 사용 중입니다.`);}
+  }catch(e){if(manual)toast('업데이트 확인 실패: '+e.message,true)}
+  finally{state.checkingUpdates=false;$('checkUpdates').disabled=false;}
 }
 function toast(msg,isError=false){const node=$('toast');node.textContent=msg;node.className=`toast show${isError?' error':''}`;clearTimeout(state.toastTimer);state.toastTimer=setTimeout(()=>node.className='toast',4400);}
 function go(page){
@@ -91,12 +133,14 @@ function renderSafetyControls(){
   $('protectionAlert').hidden=state.autoProtectionEnabled;
   $('safetyModeDetail').textContent=state.autoProtectionEnabled?'자동 보호 사용 중 · 시스템 필수 보호 유지':'추가 자동 보호 해제됨 · 시스템 필수 보호 유지';
   document.querySelector('.safety-settings').classList.toggle('relaxed',!state.autoProtectionEnabled);
+  $('protectionGuide').textContent=state.autoProtectionEnabled?'보호 해제 안내 ↗':'보호 다시 켜기';
 }
 async function updateProtectionMode(enabled){
-  // Always require explicit consent to disable the file-extension allowlist.
-  if(!enabled&&!confirm('추가 자동 보호를 끌까요?\n\n일반 사용자 폴더의 TXT·CSV·Markdown 문서만 추가 정리할 수 있습니다. 실행·설치·압축·설정 파일과 시스템·프로그램 경로는 계속 보호됩니다.\n\n파일 삭제 전 반드시 저장 위치를 확인하세요.')){
-    renderSafetyControls();return;
-  }
+  // Relaxing protection requires an explicit, accessible in-app confirmation.
+  if(!enabled){openProtectionGuide();return;}
+  await applyProtectionMode(true);
+}
+async function applyProtectionMode(enabled){
   $('enableAutoProtection').disabled=true;
   try {
     const result=await api('/api/protection','POST',{enabled});
@@ -290,6 +334,22 @@ function bindUI(){
     if(state.page==='cleanup')refreshCleanup();
   });
   $('enableAutoProtection').addEventListener('change',e=>updateProtectionMode(e.target.checked));
+  $('protectionGuide').addEventListener('click',()=>state.autoProtectionEnabled?openProtectionGuide():updateProtectionMode(true));
+  $('protectionAcknowledge').addEventListener('change',e=>$('protectionConfirm').disabled=!e.target.checked);
+  $('protectionCancel').addEventListener('click',closeProtectionGuide);
+  $('protectionConfirm').addEventListener('click',async()=>{
+    if(!$('protectionAcknowledge').checked)return;
+    $('protectionBackdrop').hidden=true;
+    await applyProtectionMode(false);
+  });
+  $('protectionBackdrop').addEventListener('click',e=>{if(e.target===$('protectionBackdrop'))closeProtectionGuide()});
+  $('themeToggle').addEventListener('click',()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
+  $('checkUpdates').addEventListener('click',()=>checkUpdates(true));
+  $('openRelease').addEventListener('click',()=>{if(state.releaseUrl)window.open(state.releaseUrl,'_blank','noopener,noreferrer')});
+  $('dismissUpdate').addEventListener('click',()=>{
+    $('updateBanner').hidden=true;
+    try{sessionStorage.setItem('deskcare.dismissedUpdate',$('updateBannerTitle').textContent.match(/\d+\.\d+(?:\.\d+)?/)?.[0]||'')}catch(_){}
+  });
   document.querySelectorAll('.main-nav [data-page]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
   $('goAllFiles').addEventListener('click',()=>go('files'));
   $('scanAgain').addEventListener('click',()=>startScan().catch(e=>toast(e.message,true)));
@@ -334,7 +394,7 @@ function bindUI(){
   for(const id of ['fileTableBody','cleanTableBody','duplicateGroups'])$(id).addEventListener('click',e=>{const b=e.target.closest('.file-open');if(b){e.preventDefault();reveal(b.dataset.id)}});
   $('dialogCancel').addEventListener('click',()=>closeDialog(false));$('dialogConfirm').addEventListener('click',()=>closeDialog(true));
   $('confirmBackdrop').addEventListener('click',e=>{if(e.target===$('confirmBackdrop'))closeDialog(false)});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('confirmBackdrop').hidden)closeDialog(false)});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('confirmBackdrop').hidden)closeDialog(false);if(!$('protectionBackdrop').hidden)closeProtectionGuide()}});
   $('exitTop').addEventListener('click',()=>$('exitApp').click());
   $('exitApp').addEventListener('click',async()=>{
     if(!confirm('DeskCare를 종료할까요? 파일 분석도 함께 중단됩니다.'))return;
@@ -342,8 +402,9 @@ function bindUI(){
   });
 }
 function handleSelection(e){if(!e.target.matches('.file-check')||e.target.disabled)return;if(e.target.checked)state.selected.add(e.target.dataset.id);else state.selected.delete(e.target.dataset.id);syncSelections()}
-async function init(){bindUI();try{await registerSession();await loadOverview();}catch(e){toast('앱에 연결하지 못했습니다: '+e.message,true)}
+async function init(){initTheme();bindUI();try{await registerSession();await loadOverview();checkUpdates(false);}catch(e){toast('앱에 연결하지 못했습니다: '+e.message,true)}
   setInterval(()=>{if(sessionIsOpen&&!exitRequested)api('/api/session/ping','POST',{id:sessionID}).catch(e=>console.warn('세션 유지 실패:',e.message));},2500);
+  setInterval(()=>{if(sessionIsOpen&&!exitRequested&&document.visibilityState!=='hidden'&&Date.now()-state.lastUpdateCheck>=24*60*60*1000)checkUpdates(false)},60*60*1000);
   setInterval(async()=>{
     if(!state.overview)return;
     if(state.overview.scan.state==='running'||state.overview.duplicates.state==='running'){

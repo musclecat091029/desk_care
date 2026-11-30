@@ -17,8 +17,8 @@ func TestDeskCare18BrandAssets(t *testing.T) {
 			t.Fatalf("index status: %d", w.Code)
 		}
 		b := w.Body.String()
-		if !strings.Contains(b, `class="brand-symbol" src="/ui/deskcare-icon.png"`) || !strings.Contains(b, "DeskCare SAFE 1.9") {
-			t.Fatal("1.9 cat logo or version missing")
+		if !strings.Contains(b, `class="brand-symbol" src="/ui/deskcare-icon.png"`) || !strings.Contains(b, "DeskCare SAFE 2.0") {
+			t.Fatal("2.0 cat logo or version missing")
 		}
 	})
 	t.Run("png", func(t *testing.T) {

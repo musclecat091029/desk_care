@@ -1,6 +1,6 @@
 """Attach the DeskCare Windows icon resource to a Go-built unsigned PE exe.
 
-Usage: python scripts/embed_windows_icon.py deskcare_window_1.9.exe
+Usage: python embed_windows_icon.py deskcare_window_2.0.exe
 This script is used only to build releases; end users need no Python.
 Resource section is derived from the bundled DeskCare cat icon.
 """

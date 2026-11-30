@@ -1259,6 +1259,7 @@ func (m *Manager) routes() http.Handler {
 		}
 	}
 	mux.HandleFunc("/api/overview", api("GET", m.overview))
+	mux.HandleFunc("/api/updates", api("GET", m.checkForUpdates))
 	mux.HandleFunc("/api/scan", api("POST", m.startScan))
 	mux.HandleFunc("/api/cancel", api("POST", m.cancel))
 	mux.HandleFunc("/api/files", api("GET", m.getFiles))

@@ -52,3 +52,135 @@
 #page-files .table-toolbar{flex-wrap:wrap}
 #page-files .table-toolbar .search-wrap{flex-basis:280px}
 #page-files .table-toolbar .select-control{flex:0 1 auto}
+
+/* DeskCare 2.0 — warm white paper surface, clear dark mode; original sidebar and icon retained. */
+:root {
+  --paper-bg: #f7f6f2;
+  --paper-surface: #fffefa;
+  --paper-elevated: #ffffff;
+  --paper-ink: #243047;
+  --paper-secondary: #69758a;
+  --paper-stroke: #e8e5dd;
+  --paper-muted: #f4f3ee;
+}
+html[data-theme="light"] {
+  color-scheme: light;
+  background: var(--paper-bg);
+  color: var(--paper-ink);
+}
+html[data-theme="light"] body {
+  background: radial-gradient(ellipse 850px 420px at 91% 8%, rgba(215, 208, 234, .12), transparent 85%),
+              repeating-linear-gradient(0deg, transparent 0px, transparent 34px, rgba(97,82,55,.013) 35px),
+              var(--paper-bg);
+}
+html[data-theme="light"] .panel, html[data-theme="light"] .dialog {
+  background: var(--paper-surface);
+  border-color: var(--paper-stroke);
+  box-shadow: 0 5px 22px rgba(36, 41, 54, .035);
+}
+html[data-theme="light"] .topbar {border-color: var(--paper-stroke)}
+html[data-theme="light"] .safety-settings {background: var(--paper-surface)}
+html[data-theme="light"] .safety-settings.relaxed {background: #fff9f0;border-color: #f0d6b0}
+html[data-theme="light"] .category-card, html[data-theme="light"] .safety-control,
+html[data-theme="light"] .folder-chip, html[data-theme="light"] .search-wrap,
+html[data-theme="light"] .selection-bar {background: #fbfaf7; border-color: var(--paper-stroke)}
+html[data-theme="light"] .file-table th {background:#f8f7f3;border-color:var(--paper-stroke)}
+html[data-theme="light"] .file-table td {border-color:#ebe9e3}
+html[data-theme="light"] .file-table tr:hover td {background:#f8f7f3}
+html[data-theme="light"] .protected-row {background:#f7f6f3}
+html[data-theme="light"] .btn-light {background:#eeece6}
+html[data-theme="light"] .clean-tab {background:#fffefa;border-color:var(--paper-stroke)}
+html[data-theme="light"] .clean-tab.active {background:#5d65d9;color:white;border-color:#5d65d9}
+
+.top-action {border:1px solid #e3e5ed;background:var(--paper-surface,#fff);color:#57627a;
+  border-radius:10px;padding:8px 11px;font-size:11px;font-weight:750;white-space:nowrap}
+.top-action:hover {border-color:#9ea5e8;color:#4f5cc6}
+.update-banner {display:flex;gap:13px;align-items:center;padding:15px 17px;margin:18px 0 0;
+  border:1px solid #d5d9f8;border-radius:15px;background:#f0f0ff;color:#253054}
+.update-banner[hidden] {display:none}
+.update-banner-icon {font-size:23px;background:#fff;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:#6859d3}
+.update-banner-copy {flex:1;min-width:0}
+.update-banner-copy strong,.update-banner-copy small {display:block}
+.update-banner-copy strong {font-size:13px}
+.update-banner-copy small {margin-top:4px;color:#68728f;font-size:11px}
+.update-dismiss {border:0;background:transparent;font-size:23px;color:#7b86a0;padding:4px}
+.protection-help-button {white-space:nowrap;background:#f0effa;color:#6057a3}
+.protect-dialog {border:1px solid #ddddeb}
+.protect-dialog-icon {background:#eaeafd;color:#5d63b0}
+.protect-dialog p b {color:#33415d}
+.protection-ack {display:flex;align-items:flex-start;gap:10px;padding:12px;margin-bottom:20px;
+  background:#f6f5fd;border:1px solid #deddf1;border-radius:10px;color:#44516b;font-size:12px;line-height:1.65;cursor:pointer}
+.protection-ack input {margin-top:4px;accent-color:#6265d7}
+
+/* Dark scheme overrides hardcoded legacy colors without changing original layout. */
+html[data-theme="dark"] {
+  color-scheme:dark;
+  --paper-bg:#101824;--paper-surface:#182333;--paper-elevated:#1c2b3e;
+  --paper-ink:#e9edf7;--paper-secondary:#a1aec1;--paper-stroke:#2f3d52;--paper-muted:#243247;
+  background:#101824;color:#e9edf7;
+}
+html[data-theme="dark"] body {
+  background:radial-gradient(ellipse 950px 560px at 80% 10%,rgba(93,92,174,.12),transparent 75%),#101824;
+}
+html[data-theme="dark"] .panel,html[data-theme="dark"] .dialog {
+  background:#192536;border-color:#344153;box-shadow:0 6px 20px #0002;color:#e9edf7;
+}
+html[data-theme="dark"] .topbar,html[data-theme="dark"] .table-toolbar,
+html[data-theme="dark"] .file-table th,html[data-theme="dark"] .file-table td,
+html[data-theme="dark"] .dup-file,html[data-theme="dark"] .dup-group-head,
+html[data-theme="dark"] .quick-action {border-color:#314056}
+html[data-theme="dark"] .page-heading h1,html[data-theme="dark"] .section-head h3,
+html[data-theme="dark"] .insight>strong,html[data-theme="dark"] .big-number,
+html[data-theme="dark"] .category-card b,html[data-theme="dark"] .file-table .file-meta strong,
+html[data-theme="dark"] .quick-action strong,html[data-theme="dark"] .safety-settings-title strong,
+html[data-theme="dark"] .safety-control strong,html[data-theme="dark"] .breadcrumbs b,
+html[data-theme="dark"] .dialog h2,html[data-theme="dark"] .dup-intro h3,
+html[data-theme="dark"] .clean-explainer strong,html[data-theme="dark"] .dup-file span strong,
+html[data-theme="dark"] .update-banner strong {color:#e9edf7}
+html[data-theme="dark"] .page-heading p,html[data-theme="dark"] .section-head p,
+html[data-theme="dark"] .breadcrumbs,html[data-theme="dark"] .top-right,
+html[data-theme="dark"] .file-table td,html[data-theme="dark"] .file-table th,
+html[data-theme="dark"] .file-table .file-meta small,html[data-theme="dark"] .muted,
+html[data-theme="dark"] .tiny,html[data-theme="dark"] .safety-settings-title small,
+html[data-theme="dark"] .safety-control small,html[data-theme="dark"] .clean-explainer p,
+html[data-theme="dark"] .dialog p,html[data-theme="dark"] .insight>span,
+html[data-theme="dark"] .category-card strong,html[data-theme="dark"] .category-card small,
+html[data-theme="dark"] .quick-action small,html[data-theme="dark"] .dup-file small,
+html[data-theme="dark"] .app-path-cell,html[data-theme="dark"] .protection-reason,
+html[data-theme="dark"] .app-footer,html[data-theme="dark"] .selection-bar {color:#a7b6c9}
+html[data-theme="dark"] .category-card,html[data-theme="dark"] .safety-control,
+html[data-theme="dark"] .folder-chip,html[data-theme="dark"] .search-wrap,
+html[data-theme="dark"] .selection-bar,html[data-theme="dark"] .file-table th,
+html[data-theme="dark"] .file-table .file-emoji,html[data-theme="dark"] .top-action,
+html[data-theme="dark"] .mini-select,html[data-theme="dark"] .select-control,
+html[data-theme="dark"] .clean-tab,html[data-theme="dark"] .page-btn,
+html[data-theme="dark"] .icon-button,html[data-theme="dark"] .btn-light {
+  background:#223044;border-color:#37465b;color:#dce3ef;
+}
+html[data-theme="dark"] .search-wrap input {color:#e9edf7}
+html[data-theme="dark"] .search-wrap input::placeholder {color:#91a0b4}
+html[data-theme="dark"] .category-card:hover,html[data-theme="dark"] .file-table tr:hover td,
+html[data-theme="dark"] .quick-action:hover {background:#26364b}
+html[data-theme="dark"] .protected-row {background:#202b3d}
+html[data-theme="dark"] .safety-settings.relaxed {background:#2d2b27;border-color:#766344}
+html[data-theme="dark"] .safety-alert {background:#403329;border-color:#8d6d40;color:#f6cf8f}
+html[data-theme="dark"] .update-banner {background:#24294b;border-color:#464c84;color:#e9edf7}
+html[data-theme="dark"] .update-banner-icon {background:#333c66;color:#d5d5ff}
+html[data-theme="dark"] .update-banner-copy small {color:#adb9d1}
+html[data-theme="dark"] .protection-ack {background:#253149;color:#e0e5f0;border-color:#3c4b61}
+html[data-theme="dark"] .protect-dialog p b {color:#e7ebff}
+html[data-theme="dark"] .clean-tab.active,html[data-theme="dark"] .btn-primary {
+  background:#5f65d9;border-color:#5f65d9;color:white;
+}
+html[data-theme="dark"] .insight.note {background:#2a3159}
+html[data-theme="dark"] .insight.note p {color:#b7c6df}
+html[data-theme="dark"] .protect-chip {background:#36465b;color:#d1deed}
+html[data-theme="dark"] .safety-summary {color:#afbed2}
+html[data-theme="dark"] .disk-total,html[data-theme="dark"] .stat-line {color:#adbad0}
+html[data-theme="dark"] .stat-line strong,html[data-theme="dark"] .disk-body strong {color:#e9edf7}
+html[data-theme="dark"] .donut-inner {background:#192536}
+html[data-theme="dark"] .pill.neutral {background:#2d3b51;color:#c6d2e3}
+html[data-theme="dark"] .file-table td.right strong,html[data-theme="dark"] .app-table td strong {color:#e9edf7}
+html[data-theme="dark"] .page-btn:hover,html[data-theme="dark"] .btn-light:hover {background:#344663}
+@media(max-width:1200px){.top-right{flex-wrap:wrap;justify-content:flex-end}.top-action{padding:6px 9px}.topbar{height:auto;min-height:84px;padding:12px 0;gap:10px}}
+@media(prefers-reduced-motion:reduce){.category-card,.toggle-track,.toggle-track:after{transition:none}}
