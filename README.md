@@ -13,12 +13,14 @@ Windows 10/11 (64비트) 저장공간 분석 및 안전한 파일 정리 프로�
 - 화이트 페이퍼 테마, 다크모드, 고양이 아이콘 유지. 불필요한 'D' 프로필 장식 제거
 - GitHub Releases에 새 EXE가 등록되면 앱 안에서 업데이트 확인
 
-## 실행 파일 받기
+## Windows EXE 다운로드
 
-- [GitHub Actions 빌드](https://github.com/musclecat091029/desk_care/actions): 성공한 빌드 아래 **Artifacts**에서 Windows EXE ZIP을 받습니다. GitHub 로그인이 필요할 수 있습니다.
-- [GitHub Releases](https://github.com/musclecat091029/desk_care/releases): 정식 릴리스가 게시된 경우 `deskcare_window_1.11.exe`를 받습니다.
+**[DeskCare 1.11 실행 파일 다운로드](https://github.com/musclecat091029/desk_care/releases/download/v1.11/deskcare_window_1.11.exe)**
 
-**배포 상태:** 릴리스 링크는 실제 EXE 등록이 완료된 이후에만 유효합니다. 이전 릴리스 생성에서는 GitHub Actions 권한 오류(HTTP 403)가 발생한 적이 있습니다. 이 저장소의 Actions 아티팩트는 릴리스와 별도입니다.
+- [v1.11 릴리스 및 변경 사항](https://github.com/musclecat091029/desk_care/releases/tag/v1.11)
+- [SHA-256 체크섬](https://github.com/musclecat091029/desk_care/releases/download/v1.11/SHA256SUMS.txt)
+
+GitHub Actions의 Windows 테스트·빌드와 **v1.11 Pre-release 게시**가 성공했으며, EXE 및 체크섬 파일 등록을 확인했습니다. 코드 서명이 없는 테스트용 빌드이므로 SmartScreen 경고가 나올 수 있습니다.
 
 ## 보호 옵션 사용
 
