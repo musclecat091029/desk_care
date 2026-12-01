@@ -16,7 +16,7 @@ import (
 
 // AppVersion is the version embedded in this binary. GitHub releases are
 // informational only: DeskCare never installs or runs a remote executable.
-const AppVersion = "2.0"
+const AppVersion = "0.10"
 const releaseAPI = "https://api.github.com/repos/musclecat091029/desk_care/releases?per_page=15"
 const releasePagePrefix = "https://github.com/musclecat091029/desk_care/releases/tag/"
 
@@ -83,7 +83,7 @@ func inspectReleases(ctx context.Context, client *http.Client, endpoint string) 
 	if err != nil {
 		return result, err
 	}
-	req.Header.Set("User-Agent", "DeskCare-UpdateChecker/2.0")
+	req.Header.Set("User-Agent", "DeskCare-UpdateChecker/0.10")
 	req.Header.Set("Accept", "application/vnd.github+json")
 	resp, err := client.Do(req)
 	if err != nil {
@@ -101,6 +101,7 @@ func inspectReleases(ctx context.Context, client *http.Client, endpoint string) 
 	if len(releases) > 30 {
 		return result, errors.New("too many releases")
 	}
+	current, _ := parseVersion(AppVersion)
 	for _, rel := range releases {
 		if rel.Draft || !newerVersion(rel.TagName, result.LatestVersion) {
 			continue
@@ -108,6 +109,10 @@ func inspectReleases(ctx context.Context, client *http.Client, endpoint string) 
 		// Notify only for a release whose Windows EXE is really attached.
 		v, valid := parseVersion(rel.TagName)
 		if !valid {
+			continue
+		}
+		// Older 1.x/2.x releases are not upgrades on the reset 0.x version line.
+		if current[0] == 0 && v[0] != 0 {
 			continue
 		}
 		short := fmt.Sprintf("%d.%d", v[0], v[1])

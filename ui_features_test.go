@@ -16,7 +16,7 @@ func TestDeskCare20UIControls(t *testing.T) {
 			t.Errorf("UI control missing: %s", id)
 		}
 	}
-	if !strings.Contains(html, "DeskCare SAFE 2.0") {
+	if !strings.Contains(html, "DeskCare SAFE 0.10") {
 		t.Error("version label outdated")
 	}
 	cssBytes, err := staticFiles.ReadFile("ui/style.css")
@@ -28,4 +28,11 @@ func TestDeskCare20UIControls(t *testing.T) {
 			t.Errorf("missing theme: %s", s)
 		}
 	}
+}
+
+func TestNoKeeperProtectionUIOption(t *testing.T) {
+	js, err := staticFiles.ReadFile("ui/app.js")
+	if err != nil { t.Fatal(err) }
+	if strings.Contains(string(js), "보관용 보호") { t.Fatal("obsolete keeper protection label must not be displayed") }
+	if !strings.Contains(string(js), "g.files.filter(f=>f.canTrash)") { t.Fatal("duplicate list must only show eligible cleanup candidates") }
 }

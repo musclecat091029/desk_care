@@ -2,9 +2,9 @@
 
 Windows 노트북을 위한 **저장공간 분석·안전한 파일 정리 프로그램**
 
-**v2.0** · Windows 10/11 (64비트) · 한국어 · 포터블 EXE
+**v0.10** · Windows 10/11 (64비트) · 한국어 · 포터블 EXE
 
-> **Windows EXE 다운로드:** [deskcare_window_2.0.exe](https://github.com/musclecat091029/desk_care/releases/download/v2.0/deskcare_window_2.0.exe) · [GitHub v2.0 릴리스 및 SHA-256](https://github.com/musclecat091029/desk_care/releases/tag/v2.0). **현재는 코드 서명 및 Windows 실기기 종합 검증 전의 사전 출시(Pre-release)**입니다.
+> **릴리스 준비 중 — 게시 확인 전에는 다운로드할 수 없습니다.** Windows EXE 다운로드: [deskcare_window_0.10.exe](https://github.com/musclecat091029/desk_care/releases/download/v0.10/deskcare_window_0.10.exe) · [GitHub v0.10 릴리스 및 SHA-256](https://github.com/musclecat091029/desk_care/releases/tag/v0.10). **현재는 코드 서명 및 Windows 실기기 종합 검증 전의 사전 출시(Pre-release)**입니다.
 
 ## 주요 기능
 
@@ -19,7 +19,7 @@ Windows 노트북을 위한 **저장공간 분석·안전한 파일 정리 프�
 | **보호 해제 안내** | 명시적 확인 후 TXT·CSV·MD의 추가 보호만 해제, 핵심 보호 유지 |
 | **라이트·다크모드** | 기본 흰색 종이 스타일과 다크모드, 사용자 선택 기억 |
 
-## 2.0의 업데이트 안내
+## 0.10의 업데이트 안내
 
 - 앱 실행 시 GitHub의 공개 **Releases** 정보를 조회합니다.
 - 최신 버전 태그가 **현재 실행 버전보다 높고, 해당 버전의 EXE가 릴리스에 첨부된 경우에만** 앱 안에 알림이 표시됩니다.
@@ -53,5 +53,9 @@ go test ./...
 소스 구조는 `main.go`, `updates.go`, `safety*.go`, `platform_*.go`, `ui/`, `assets/windows/`, `scripts/`, `*_test.go`입니다.
 
 [사용법](docs/USAGE.md) · [안전](docs/SAFETY.md) · [보안](docs/SECURITY.md) · [배포](docs/RELEASE.md) · [변경 기록](CHANGELOG.md)
+
+**버전 체계:** 앞으로 `0.9 → 0.10 → 0.11` 순서로 올립니다. 과거 v2.0에서 번호를 다시 시작하므로 **2.0 사용자는 0.10을 직접 다운로드해야 하며 자동 업데이트 알림이 뜨지 않습니다.** 0.10 이후부터는 0.11 등을 자동 확인합니다.
+
+**중복 파일:** 기존 ‘보관용 보호’ 항목은 화면에서 제거했습니다. 중복 그룹마다 원본 1개는 자동으로 남기고, 삭제 후보만 표시합니다.
 
 **라이선스:** 아직 별도로 지정되지 않았습니다.

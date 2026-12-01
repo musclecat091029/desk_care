@@ -236,10 +236,10 @@ async function loadDuplicates(){
     $('findDuplicates').disabled=job.state==='running'||state.overview?.scan.state==='running';
     $('findDuplicates').textContent=job.state==='running'?'검사 진행 중':job.state==='done'?'중복 다시 검사':'중복 검사 시작';
     $('selectDuplicateExtra').hidden=!groups.length;
-    $('dupSummary').textContent=job.state==='done'?`${groups.length}개 중복 그룹 · 최대 ${formatSize(reclaimable)} 정리 가능 (각 그룹에서 원본 1개 보관 기준)`:
+    $('dupSummary').textContent=job.state==='done'?`${groups.length}개 중복 그룹 · 최대 ${formatSize(reclaimable)} 정리 가능 (각 그룹에서 원본 1개 자동 유지)`:
       job.state==='running'?'디스크 속도와 후보 파일 크기에 따라 검사 시간이 걸릴 수 있습니다.':
-      '중복 검사는 현재 삭제 가능한 파일만 비교합니다. 각 그룹의 원본 1개는 항상 보호합니다.';
-    $('duplicateGroups').innerHTML=groups.slice(0,120).map((g,i)=>`<div class="panel dup-group"><div class="dup-group-head"><strong>중복 그룹 ${i+1} · ${formatSize(g.size)} 파일</strong><small>${g.files.length}개 발견 · 절약 가능 ${formatSize(g.extraBytes)}</small></div>${g.files.filter(f=>state.showProtected||f.canTrash).map((f,j)=>`<label class="dup-file"><input type="checkbox" class="file-check" data-id="${escapeHtml(f.id)}" ${f.canTrash?'':'disabled'} ${f.canTrash&&state.selected.has(f.id)?'checked':''}><span><strong>${escapeHtml(f.name)} ${!f.canTrash?'· 🔒 보관용 보호':''}</strong><small>${escapeHtml(f.path)}</small></span><button class="icon-button file-open" data-id="${escapeHtml(f.id)}" type="button" title="파일 위치 열기">↗</button></label>`).join('')}</div>`).join('');
+      '중복 그룹마다 원본 1개는 자동으로 남깁니다.';
+    $('duplicateGroups').innerHTML=groups.slice(0,120).map((g,i)=>`<div class="panel dup-group"><div class="dup-group-head"><strong>중복 그룹 ${i+1} · ${formatSize(g.size)} 파일</strong><small>${g.files.length}개 발견 · 절약 가능 ${formatSize(g.extraBytes)}</small></div>${g.files.filter(f=>f.canTrash).map((f,j)=>`<label class="dup-file"><input type="checkbox" class="file-check" data-id="${escapeHtml(f.id)}" ${f.canTrash?'':'disabled'} ${f.canTrash&&state.selected.has(f.id)?'checked':''}><span><strong>${escapeHtml(f.name)}</strong><small>${escapeHtml(f.path)}</small></span><button class="icon-button file-open" data-id="${escapeHtml(f.id)}" type="button" title="파일 위치 열기">↗</button></label>`).join('')}</div>`).join('');
     if(groups.length>120)toast('화면에는 용량 절약 효과가 큰 중복 그룹 120개만 표시합니다.');
     syncSelections();
   }catch(e){toast(e.message,true)}

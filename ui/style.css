@@ -53,7 +53,7 @@
 #page-files .table-toolbar .search-wrap{flex-basis:280px}
 #page-files .table-toolbar .select-control{flex:0 1 auto}
 
-/* DeskCare 2.0 — warm white paper surface, clear dark mode; original sidebar and icon retained. */
+/* DeskCare 0.10 — warm white paper surface, clear dark mode; original sidebar and icon retained. */
 :root {
   --paper-bg: #f7f6f2;
   --paper-surface: #fffefa;

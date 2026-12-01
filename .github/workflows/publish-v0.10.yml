@@ -1,0 +1,84 @@
+name: Publish DeskCare 0.10
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/publish-v0.10.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-publish:
+    if: github.repository == 'musclecat091029/desk_care' && github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Set up Python for icon resources
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Test
+        shell: pwsh
+        run: |
+          # AppData is protected, and the Windows safety guard requires real
+          # files for attribute checks. Keep test fixtures in a safe temp path.
+          $testTmp = Join-Path $env:RUNNER_TEMP 'deskcare-tests'
+          New-Item -ItemType Directory -Force -Path $testTmp | Out-Null
+          $env:TMP = $testTmp
+          $env:TEMP = $testTmp
+          go test ./...
+
+      - name: Build Windows executable with DeskCare icon
+        shell: cmd
+        run: call build_windows.bat
+
+      - name: Check executable and create SHA-256 checksum
+        shell: pwsh
+        run: |
+          $exe = 'deskcare_window_0.10.exe'
+          if (-not (Test-Path $exe)) { throw 'Windows executable not built' }
+          $magic = [System.IO.File]::ReadAllBytes($exe)
+          if ($magic.Length -lt 1000 -or $magic[0] -ne 0x4D -or $magic[1] -ne 0x5A) { throw 'Invalid Windows executable' }
+          $hash = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $exe" | Set-Content -Path SHA256SUMS.txt -Encoding ascii
+          Write-Host "SHA-256: $hash"
+
+      - name: Publish v0.10 prerelease (only if not already published)
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view v0.10 *> $null
+          if ($LASTEXITCODE -eq 0) {
+            Write-Host 'Release v0.10 already exists; no replacement performed.'
+            exit 0
+          }
+          @'
+          DeskCare 0.10 — Windows 10/11 (64-bit)
+
+          변경 사항:
+          - 중복 목록에서 ‘보관용 보호’ UI 항목 제거
+          - 각 중복 그룹에서 원본 1개 자동 보존 및 시스템 파일 보호 유지
+          - 새 버전 규칙: 0.9 → 0.10 → 0.11
+          - v2.0 사용자는 한 번 수동으로 v0.10 설치 필요 (알림은 0.x 이후부터)
+          - 흰색 종이 배경과 다크모드, 업데이트 확인 기능 유지
+
+          이 파일은 디지털 서명되지 않았습니다. Windows SmartScreen 경고가 표시될 수 있습니다.
+          Windows 실기기에서의 전체 검증이 아직 완료되지 않은 테스트용 사전 출시입니다.
+          신뢰할 수 없는 파일은 실행하지 마세요. 중요한 파일은 백업한 뒤 테스트하세요.
+          '@ | Set-Content -Path RELEASE_NOTES.txt -Encoding utf8
+          gh release create v0.10 deskcare_window_0.10.exe SHA256SUMS.txt --target $env:GITHUB_SHA --title 'DeskCare 0.10' --notes-file RELEASE_NOTES.txt --prerelease
+          if ($LASTEXITCODE -ne 0) { throw 'Failed to publish v0.10 release' }
