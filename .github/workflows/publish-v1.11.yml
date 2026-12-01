@@ -33,6 +33,8 @@ jobs:
           $env:TMP = $testTmp
           $env:TEMP = $testTmp
           go test ./...
+          go vet ./...
+          node --check ui/app.js
 
       - name: Build unsigned Windows executable with cat icon
         shell: cmd
