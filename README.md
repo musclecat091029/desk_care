@@ -13,9 +13,11 @@
 
 ## 다운로드 및 사용
 
-**GitHub 릴리스 상태를 확인하려면:** [GitHub Releases](https://github.com/musclecat091029/desk_care/releases).
+**[DeskCare 1.12 Windows 실행 파일 다운로드](https://github.com/musclecat091029/desk_care/releases/download/v1.12/deskcare_window_1.12.exe)**
 
-릴리스가 게시되면 `deskcare_window_1.12.exe`를 다운로드해 실행합니다. 현재 버전을 완전히 종료하고 새 버전을 한 번 실행하면 됩니다. **보호 스위치를 켜고 끌 때는 재실행할 필요가 없습니다.**
+[GitHub v1.12 릴리스 상세](https://github.com/musclecat091029/desk_care/releases/tag/v1.12) · [SHA-256 체크섬](https://github.com/musclecat091029/desk_care/releases/download/v1.12/SHA256SUMS.txt)
+
+GitHub Actions에서 테스트·Windows 빌드·사전 출시(Pre-release) 게시가 성공했고 EXE 및 체크섬 첨부를 확인했습니다. 현재 버전을 완전히 종료하고 새 버전을 한 번 실행하면 됩니다. **보호 스위치를 켜고 끌 때는 재실행할 필요가 없습니다.**
 
 기본 보호 모드가 켜진 상태로 시작하고, 실행 중 보호 해제는 일반적인 TXT/CSV/MD 파일의 추가 보호만 완화합니다. Windows 시스템/프로그램/설정/백업/개발·동기화 경로 및 위험 확장자는 계속 차단됩니다. 삭제 전 백업을 권장합니다.
 
