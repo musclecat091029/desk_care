@@ -37,9 +37,10 @@ jobs:
       - name: Confirm EXE exists
         shell: pwsh
         run: |
-          if (-not (Test-Path 'deskcare_window_2.0.exe')) { throw 'EXE not produced' }
+          $exe = @(Get-ChildItem -File -Filter 'deskcare_window_*.exe')
+          if ($exe.Count -ne 1) { throw "Expected one DeskCare EXE, got $($exe.Count)" }
       - uses: actions/upload-artifact@v4
         with:
           name: deskcare-windows-unsigned-ci
-          path: deskcare_window_2.0.exe
+          path: deskcare_window_*.exe
           if-no-files-found: error
