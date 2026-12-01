@@ -16,7 +16,7 @@ func TestDeskCare20UIControls(t *testing.T) {
 			t.Errorf("UI control missing: %s", id)
 		}
 	}
-	if !strings.Contains(html, "DeskCare SAFE 0.10") {
+	if !strings.Contains(html, "DeskCare SAFE 1.10") {
 		t.Error("version label outdated")
 	}
 	cssBytes, err := staticFiles.ReadFile("ui/style.css")
