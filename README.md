@@ -4,7 +4,9 @@ Windows 노트북을 위한 **저장공간 분석·안전한 파일 정리 프�
 
 **v1.10** · Windows 10/11 (64비트) · 한국어 · 포터블 EXE
 
-> **릴리스 준비 중 — 게시 확인 전에는 다운로드할 수 없습니다.** Windows EXE 다운로드: [deskcare_window_1.10.exe](https://github.com/musclecat091029/desk_care/releases/download/v1.10/deskcare_window_1.10.exe) · [GitHub v1.10 릴리스 및 SHA-256](https://github.com/musclecat091029/desk_care/releases/tag/v1.10). **현재는 코드 서명 및 Windows 실기기 종합 검증 전의 사전 출시(Pre-release)**입니다.
+> **DeskCare 1.10 빌드 완료:** [GitHub Actions 실행 기록에서 Windows EXE ZIP 다운로드](https://github.com/musclecat091029/desk_care/actions/runs/46578546169) → 아래쪽 **Artifacts**의 **deskcare-windows-unsigned-ci**를 선택하세요. GitHub 로그인이 필요할 수 있습니다. **v1.10 Releases는 GitHub Actions 토큰 권한 오류(HTTP 403) 때문에 아직 게시되지 않았습니다.**
+
+> 실행 파일은 코드 서명이 없는 테스트 빌드입니다. Microsoft SmartScreen 경고가 나올 수 있고, Windows 실기기에서의 포괄적인 검증은 별도로 필요합니다.
 
 ## 주요 기능
 
@@ -35,7 +37,7 @@ Windows 노트북을 위한 **저장공간 분석·안전한 파일 정리 프�
 
 ## 실행
 
-1. [GitHub Releases](https://github.com/musclecat091029/desk_care/releases)에서 실제로 게시된 최신 EXE를 확인합니다.
+1. [GitHub Actions 성공 기록](https://github.com/musclecat091029/desk_care/actions/runs/46578546169) 아래 **Artifacts**에서 Windows 실행 파일 ZIP을 받습니다. 또는 v1.10 릴리스 게시 후 [Releases](https://github.com/musclecat091029/desk_care/releases)에서 EXE를 받습니다.
 2. 이전 DeskCare를 종료하고 새 EXE를 실행합니다.
 3. **폴더 선택 → 분석 → 결과 확인 → 필요한 파일만 휴지통으로 이동** 순서로 사용합니다.
 
