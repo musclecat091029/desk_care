@@ -131,7 +131,10 @@ function renderSafetyControls(){
   $('showProtected').checked=state.showProtected;
   $('enableAutoProtection').checked=state.autoProtectionEnabled;
   $('protectionAlert').hidden=state.autoProtectionEnabled;
-  $('safetyModeDetail').textContent=state.autoProtectionEnabled?'자동 보호 사용 중 · 시스템 필수 보호 유지':'추가 자동 보호 해제됨 · 시스템 필수 보호 유지';
+  const busy=state.overview?.scan.state==='running'||state.overview?.duplicates.state==='running';
+  $('enableAutoProtection').disabled=!!busy;
+  $('protectionGuide').disabled=!!busy;
+  $('safetyModeDetail').textContent=busy?'파일 검사 중 · 완료 후 바로 변경 가능 (재실행 불필요)':state.autoProtectionEnabled?'자동 보호 적용 중 · 변경 즉시 반영':'추가 자동 보호 해제됨 · 변경 즉시 반영';
   document.querySelector('.safety-settings').classList.toggle('relaxed',!state.autoProtectionEnabled);
   $('protectionGuide').textContent=state.autoProtectionEnabled?'보호 해제 안내 ↗':'보호 다시 켜기';
 }
@@ -142,6 +145,7 @@ async function updateProtectionMode(enabled){
 }
 async function applyProtectionMode(enabled){
   $('enableAutoProtection').disabled=true;
+  $('protectionGuide').disabled=true;
   try {
     const result=await api('/api/protection','POST',{enabled});
     state.autoProtectionEnabled=result.autoProtectionEnabled;
@@ -149,9 +153,10 @@ async function applyProtectionMode(enabled){
     syncSelections(); await loadOverview();
     if(state.page==='files')await loadFiles();
     if(state.page==='cleanup')await refreshCleanup();
-    toast(enabled?'자동 보호를 켰습니다.':'자동 보호를 껐습니다. 필수 시스템 보호는 유지됩니다.');
-  }catch(e){toast(e.message,true);renderSafetyControls()}
-  finally{$('enableAutoProtection').disabled=false;}
+    const message=enabled?'자동 보호가 즉시 켜졌습니다.':'추가 보호가 즉시 해제되었습니다. 필수 시스템 보호는 유지됩니다.';
+    toast(message+(result.duplicatesRefreshing?' 중복 파일도 자동 재검사합니다.':' 재실행은 필요하지 않습니다.'));
+  }catch(e){toast(e.message,true)}
+  finally{renderSafetyControls();}
 }
 function renderOverview(){
   const o=state.overview;if(!o)return;
@@ -408,7 +413,7 @@ async function init(){initTheme();bindUI();try{await registerSession();await loa
   setInterval(async()=>{
     if(!state.overview)return;
     if(state.overview.scan.state==='running'||state.overview.duplicates.state==='running'){
-      try{await loadOverview();if(state.page==='cleanup'&&state.cleanView==='duplicates'&&state.overview.duplicates.state==='running')await loadDuplicates();}catch(e){console.warn(e)}
+      try{await loadOverview();if(state.page==='cleanup'&&state.cleanView==='duplicates')await loadDuplicates();}catch(e){console.warn(e)}
     }
   },1050);
 }

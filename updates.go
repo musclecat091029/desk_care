@@ -16,7 +16,7 @@ import (
 
 // AppVersion is the version embedded in this binary. GitHub releases are
 // informational only: DeskCare never installs or runs a remote executable.
-const AppVersion = "1.10"
+const AppVersion = "1.11"
 const releaseAPI = "https://api.github.com/repos/musclecat091029/desk_care/releases?per_page=15"
 const releasePagePrefix = "https://github.com/musclecat091029/desk_care/releases/tag/"
 
@@ -83,7 +83,7 @@ func inspectReleases(ctx context.Context, client *http.Client, endpoint string) 
 	if err != nil {
 		return result, err
 	}
-	req.Header.Set("User-Agent", "DeskCare-UpdateChecker/1.10")
+	req.Header.Set("User-Agent", "DeskCare-UpdateChecker/1.11")
 	req.Header.Set("Accept", "application/vnd.github+json")
 	resp, err := client.Do(req)
 	if err != nil {
@@ -112,7 +112,7 @@ func inspectReleases(ctx context.Context, client *http.Client, endpoint string) 
 			continue
 		}
 		// Releases from other version lines are not updates. A previous v2.0
-		// build and the mistaken v0.10 release must not override v1.10.
+		// build and the mistaken v0.10 release must not override v1.11.
 		if v[0] != current[0] {
 			continue
 		}

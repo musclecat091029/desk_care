@@ -631,11 +631,15 @@ func (m *Manager) setProtectionMode(w http.ResponseWriter, r *http.Request) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	if m.scan.State == "running" || m.dup.State == "running" {
-		apiError(w, 409, "분석이 끝난 뒤 보호 설정을 변경하세요")
+		apiError(w, 409, "진행 중인 파일 검사가 끝나면 변경할 수 있습니다. 앱 재실행은 필요하지 않습니다")
 		return
 	}
 	relaxed := !*input.Enabled
+	duplicatesRefreshing := false
 	if m.relaxedProtection != relaxed {
+		// The current indexed file list changes immediately: no app restart or
+		// rescan of the selected folders is needed for an ordinary toggle.
+		duplicatesRefreshing = m.dup.State == "done" && len(m.files) > 0
 		m.relaxedProtection = relaxed
 		cache := make(map[string]bool)
 		for i := range m.files {
@@ -648,15 +652,24 @@ func (m *Manager) setProtectionMode(w http.ResponseWriter, r *http.Request) {
 			f.SafetyReason = reason
 			f.DupGroup = ""
 		}
-		// Duplicate keepers must be recalculated after permission changes.
-		// No saved duplicate group or keeper eligibility can become stale.
+		// Existing duplicate results depend on the eligibility allowlist.
+		// Automatically re-run their scan instead of asking the user to start
+		// another scan or relaunch the app. Keep the former keeper protected.
 		m.dupGroups = nil
-		m.dup = JobState{State: "idle", Message: "보호 설정이 변경되어 중복 검사를 다시 실행해야 합니다"}
+		m.dup = JobState{State: "idle", Message: "보호 설정이 즉시 적용되었습니다"}
+		if duplicatesRefreshing {
+			copyFiles := append([]FileItem(nil), m.files...)
+			ctx, cancel := context.WithCancel(context.Background())
+			m.dupCancel = cancel
+			m.dup = JobState{State: "running", Started: time.Now().Unix(), Message: "보호 설정에 맞춰 중복 파일을 자동 재검사 중"}
+			go m.findDuplicates(ctx, copyFiles)
+		}
 	}
 	jsonResponse(w, 200, map[string]any{
 		"autoProtectionEnabled": !m.relaxedProtection,
 		"protectedFiles":        protectedCount(m.files),
 		"protectedSize":         protectedSize(m.files),
+		"duplicatesRefreshing":  duplicatesRefreshing,
 	})
 }
 

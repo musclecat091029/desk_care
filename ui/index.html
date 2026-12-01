@@ -24,11 +24,11 @@
     <div class="side-tip"><div class="side-tip-icon">☁</div><strong>내 파일 보호 모드</strong><p>시스템·프로그램 경로는 항상 보호됩니다. 선택한 일반 파일의 추가 보호는 오른쪽 스위치에서 설정합니다.</p></div>
     <button class="nav-item exit-button" id="exitApp" title="백그라운드 프로세스까지 완전히 종료합니다"><span class="nav-icon">⏻</span><span>DeskCare 완전 종료</span></button>
     <div class="exit-hint">DeskCare 창의 X를 누르면 프로그램도 완전히 종료됩니다.</div>
-    <div class="side-version">DESKCARE 1.10 SAFE · WINDOWS</div>
+    <div class="side-version">DESKCARE 1.11 SAFE · WINDOWS</div>
   </aside>
 
   <main class="main-content">
-    <header class="topbar"><div class="breadcrumbs"><span>내 PC</span><span class="divider-text">/</span><b id="breadcrumbTitle">대시보드</b></div><div class="top-right"><span id="connectionDot" class="live-dot"></span><span>내 기기에서 실행 중</span><button class="top-action theme-button" id="themeToggle" type="button" aria-label="다크모드 전환" title="라이트/다크모드 전환">☾ 다크모드</button><button class="top-action update-button" id="checkUpdates" type="button" title="GitHub Releases에서 새 버전 확인">↻ 업데이트</button><button class="exit-top-button" id="exitTop" title="DeskCare와 백그라운드 프로세스 종료">⏻ 종료</button><span class="top-avatar">D</span></div></header>
+    <header class="topbar"><div class="breadcrumbs"><span>내 PC</span><span class="divider-text">/</span><b id="breadcrumbTitle">대시보드</b></div><div class="top-right"><span id="connectionDot" class="live-dot"></span><span>내 기기에서 실행 중</span><button class="top-action theme-button" id="themeToggle" type="button" aria-label="다크모드 전환" title="라이트/다크모드 전환">☾ 다크모드</button><button class="top-action update-button" id="checkUpdates" type="button" title="GitHub Releases에서 새 버전 확인">↻ 업데이트</button><button class="exit-top-button" id="exitTop" title="DeskCare와 백그라운드 프로세스 종료">⏻ 종료</button></div></header>
 
     <section class="update-banner" id="updateBanner" role="status" hidden>
       <span class="update-banner-icon">✦</span>
@@ -40,11 +40,11 @@
       <div class="safety-settings-title"><span class="safety-settings-icon">🛡</span><div><strong>파일 보호 설정</strong><small id="safetyModeDetail">기본 보호가 활성화되어 있습니다.</small></div></div>
       <div class="safety-settings-controls">
         <label class="safety-control" for="showProtected"><span><strong>보호 항목 표시</strong><small>🔒 파일 목록 보이기/숨기기</small></span><input id="showProtected" class="toggle-input" type="checkbox" checked><span class="toggle-track" aria-hidden="true"></span></label>
-        <label class="safety-control" for="enableAutoProtection"><span><strong>자동 보호 사용</strong><small>파일 유형별 추가 보호 적용</small></span><input id="enableAutoProtection" class="toggle-input" type="checkbox" checked><span class="toggle-track" aria-hidden="true"></span></label>
+        <label class="safety-control" for="enableAutoProtection"><span><strong>자동 보호 사용</strong><small>변경 즉시 적용 · 재실행 불필요</small></span><input id="enableAutoProtection" class="toggle-input" type="checkbox" checked><span class="toggle-track" aria-hidden="true"></span></label>
         <button class="btn btn-light btn-small protection-help-button" id="protectionGuide" type="button">보호 해제 안내 ↗</button>
       </div>
     </section>
-    <div id="protectionAlert" class="safety-alert" role="status" hidden>⚠ 자동 보호를 껐습니다. 선택한 일반 폴더에서 TXT·CSV·Markdown 문서만 추가 정리 대상으로 표시될 수 있습니다. 실행·설치·압축·설정 파일은 계속 보호됩니다. <b>Windows 시스템·프로그램·개발·클라우드 폴더와 연결 파일은 계속 차단</b>됩니다. 종료 후 재실행하면 자동 보호가 다시 켜집니다.</div>
+    <div id="protectionAlert" class="safety-alert" role="status" hidden>⚠ 자동 보호를 껐습니다. 선택한 일반 폴더에서 TXT·CSV·Markdown 문서만 추가 정리 대상으로 표시될 수 있습니다. 실행·설치·압축·설정 파일은 계속 보호됩니다. <b>Windows 시스템·프로그램·개발·클라우드 폴더와 연결 파일은 계속 차단</b>됩니다. 보호 해제는 지금 바로 적용됩니다. 앱 재실행이나 전체 파일 재검사가 필요하지 않습니다.</div>
 
     <section class="page active" id="page-dashboard">
       <div class="page-heading"><div><div class="eyebrow">SMART STORAGE OVERVIEW</div><h1>내 저장공간, 한눈에 보기</h1><p>사진부터 문서까지, 어떤 파일이 공간을 차지하는지 확인하세요.</p></div><button class="btn btn-primary" id="scanAgain">↻ <span>다시 분석하기</span></button></div>
@@ -91,7 +91,7 @@
       <div class="app-insights"><div class="panel insight"><span>등록된 앱</span><strong id="appCount">—</strong><small>Windows 레지스트리 기준</small></div><div class="panel insight"><span>용량이 표시된 앱의 합계</span><strong id="appSize">—</strong><small>제조사가 등록한 추정치</small></div><div class="panel insight note"><span>알아두세요</span><p>Windows가 설치 위치를 등록하지 않았거나 경로가 사라진 앱은 ‘경로 미제공’ 또는 ‘경로 없음’으로 표시합니다.</p></div></div>
       <div class="panel table-panel"><div class="table-toolbar"><div class="search-wrap"><span>⌕</span><input id="appsSearch" placeholder="앱 이름, 게시자 또는 설치 경로 검색" autocomplete="off" /></div><select id="appsSort" class="select-control"><option value="size">용량 큰 순</option><option value="name">이름 순</option></select></div><div class="table-scroll"><table class="file-table app-table"><thead><tr><th>앱 이름</th><th>게시자</th><th>설치 경로</th><th class="right">등록 용량</th></tr></thead><tbody id="appsTableBody"></tbody></table></div></div>
     </section>
-    <footer class="app-footer">DeskCare SAFE 1.10 · 중요 시스템 경로는 항상 보호 · 자동 삭제 없음 · Windows 휴지통 사용</footer>
+    <footer class="app-footer">DeskCare SAFE 1.11 · 중요 시스템 경로는 항상 보호 · 자동 삭제 없음 · Windows 휴지통 사용</footer>
   </main>
 </div>
 <div class="dialog-backdrop" id="protectionBackdrop" hidden>

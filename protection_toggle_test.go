@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestProtectionToggleVisibilityAndHardBoundaries(t *testing.T) {
@@ -108,14 +109,40 @@ func TestDuplicateKeeperCannotBeBypassedByModeSwitch(t *testing.T) {
 		if res.Code != 200 {
 			t.Fatalf("mode change failed %d: %s", res.Code, res.Body.String())
 		}
-		if f := m.files[m.byID[keeperID]]; f.CanTrash || !f.DuplicateKeeper {
+		var result map[string]any
+		if err := json.Unmarshal(res.Body.Bytes(), &result); err != nil {
+			t.Fatal(err)
+		}
+		if result["duplicatesRefreshing"] != true {
+			t.Fatalf("duplicate recheck should happen automatically: %v", result)
+		}
+		// Settings and the keeper remain safe even before the background check ends.
+		m.mu.RLock()
+		f := m.files[m.byID[keeperID]]
+		m.mu.RUnlock()
+		if f.CanTrash || !f.DuplicateKeeper {
 			t.Fatalf("duplicate keeper must remain protected: %+v", f)
 		}
+		deadline := time.Now().Add(5 * time.Second)
+		for time.Now().Before(deadline) {
+			m.mu.RLock()
+			done, groups := m.dup.State == "done", len(m.dupGroups)
+			m.mu.RUnlock()
+			if done {
+				if groups != 1 {
+					t.Fatalf("auto duplicate scan groups: %d", groups)
+				}
+				return
+			}
+			time.Sleep(5 * time.Millisecond)
+		}
+		t.Fatal("automatic duplicate recheck did not finish")
 	}
 	change(false)
 	change(true)
-	m.findDuplicates(context.Background(), append([]FileItem(nil), m.files...))
+	m.mu.RLock()
+	defer m.mu.RUnlock()
 	if len(m.dupGroups) != 1 {
-		t.Fatal("old keeper must still be checked for duplicates")
+		t.Fatal("automatic recheck must preserve duplicate group")
 	}
 }

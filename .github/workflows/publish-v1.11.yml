@@ -1,0 +1,84 @@
+name: Publish DeskCare 1.11
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/publish-v1.11.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-publish:
+    if: github.repository == 'musclecat091029/desk_care' && github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    timeout-minutes: 25
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Test file protection and updates
+        shell: pwsh
+        run: |
+          $testTmp = Join-Path $env:RUNNER_TEMP 'deskcare-tests'
+          New-Item -ItemType Directory -Force -Path $testTmp | Out-Null
+          $env:TMP = $testTmp
+          $env:TEMP = $testTmp
+          go test ./...
+
+      - name: Build unsigned Windows executable with cat icon
+        shell: cmd
+        run: call build_windows.bat
+
+      - name: Verify executable and create checksums
+        shell: pwsh
+        run: |
+          $exe = 'deskcare_window_1.11.exe'
+          if (-not (Test-Path $exe)) { throw 'Windows executable missing' }
+          $bytes = [System.IO.File]::ReadAllBytes($exe)
+          if ($bytes.Length -lt 1000 -or $bytes[0] -ne 0x4D -or $bytes[1] -ne 0x5A) { throw 'Invalid Windows executable' }
+          $sha = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$sha  $exe" | Set-Content -Path SHA256SUMS.txt -Encoding ascii
+
+      - name: Save download ZIP even when Releases are not writable
+        uses: actions/upload-artifact@v4
+        with:
+          name: deskcare-1.11-windows
+          path: |
+            deskcare_window_1.11.exe
+            SHA256SUMS.txt
+          if-no-files-found: error
+
+      - name: Publish v1.11 as unsigned prerelease
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view v1.11 *> $null
+          if ($LASTEXITCODE -eq 0) {
+            Write-Host 'v1.11 release already exists, not overwriting it.'
+            exit 0
+          }
+          @'
+          DeskCare 1.11 — Windows 10/11 (64-bit)
+
+          변경 사항:
+          - 보호 해제/재설정 즉시 반영, 재실행 불필요
+          - 이미 검사한 중복 파일은 보호 변경 때 자동 재검사
+          - 이전에 선택한 파일 초기화 및 필수 시스템 보호 유지
+          - 불필요한 D 프로필 아이콘 제거
+
+          코드 서명 없는 사전 출시입니다. SmartScreen 경고 가능.
+          실기기 보안·안정성 종합 검증은 완료되지 않았습니다.
+          중요한 파일은 백업 후 사용하세요.
+          '@ | Set-Content -Path RELEASE_NOTES.txt -Encoding utf8
+          gh release create v1.11 deskcare_window_1.11.exe SHA256SUMS.txt --target $env:GITHUB_SHA --title 'DeskCare 1.11' --notes-file RELEASE_NOTES.txt --prerelease
+          if ($LASTEXITCODE -ne 0) { throw 'GitHub Releases creation failed; EXE is available in Actions Artifacts. Check repository workflow write permissions.' }
