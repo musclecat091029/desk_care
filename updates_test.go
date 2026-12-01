@@ -12,7 +12,7 @@ func TestVersionComparison(t *testing.T) {
  cases := []struct { a, b string; want bool }{
   {"1.11","1.9",true}, {"v1.12","1.11",true},
   {"1.11","1.11",false}, {"1.9","1.11",false},
-  {"1.10.1","1.11",true}, {"1.100","1.99",true},
+  {"1.11.1","1.11",true}, {"1.100","1.99",true},
   {"v1.10-test","1.9",false}, {"malicious","1.11",false},
  }
  for _,tc := range cases { if got:=newerVersion(tc.a,tc.b);got!=tc.want {t.Errorf("%s vs %s: got %v want %v",tc.a,tc.b,got,tc.want)} }
