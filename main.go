@@ -124,6 +124,7 @@ type Manager struct {
 	stopOnce          sync.Once
 	windowSeen        atomic.Bool // A real Windows app window is the authoritative owner.
 	windowMarker      string
+	updatePrefsPath   string             // User config directory, persists across changing localhost ports
 	relaxedProtection bool               // defaults to false: safer mode always ON at launch
 	recycleFile       func(string) error // test seam; nil uses OS recycle bin
 }
@@ -196,7 +197,7 @@ func newManager() *Manager {
 	if _, err := rand.Read(b); err != nil {
 		panic(err)
 	}
-	m := &Manager{token: hex.EncodeToString(b), windowMarker: "DeskCare-" + hex.EncodeToString(b[:6]), byID: make(map[string]int), sessions: make(map[string]time.Time), roots: recommendedRoots(), drives: listDrives(), apps: installedApps()}
+	m := &Manager{updatePrefsPath: defaultUpdatePrefsPath(), token: hex.EncodeToString(b), windowMarker: "DeskCare-" + hex.EncodeToString(b[:6]), byID: make(map[string]int), sessions: make(map[string]time.Time), roots: recommendedRoots(), drives: listDrives(), apps: installedApps()}
 	m.scan = JobState{State: "idle"}
 	m.dup = JobState{State: "idle"}
 	m.categories = aggregate(nil)
@@ -1273,6 +1274,7 @@ func (m *Manager) routes() http.Handler {
 	}
 	mux.HandleFunc("/api/overview", api("GET", m.overview))
 	mux.HandleFunc("/api/updates", api("GET", m.checkForUpdates))
+	mux.HandleFunc("/api/updates/skip", api("POST", m.setSkippedUpdate))
 	mux.HandleFunc("/api/scan", api("POST", m.startScan))
 	mux.HandleFunc("/api/cancel", api("POST", m.cancel))
 	mux.HandleFunc("/api/files", api("GET", m.getFiles))

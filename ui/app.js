@@ -31,7 +31,7 @@ const state = {
   fileTotal:0, cleanTotal:0, filesLoading:false, apps:[], dupData:null,
   driveIndex:0, automaticScanStarted:false, toastTimer:null, dialogResolve:null,
   showProtected:true, autoProtectionEnabled:true, trashBusy:false,
-  releaseUrl:'', lastUpdateCheck:0, checkingUpdates:false,
+  releaseUrl:'', updateCandidateVersion:'', skippedUpdateVersion:'', lastUpdateCheck:0, checkingUpdates:false,
 };
 const categoryMeta = {
   photos:{icon:'▣', color:'#a88af6', bg:'#f2ecff'}, videos:{icon:'▶',color:'#e49b57',bg:'#fff2e7'},
@@ -77,6 +77,33 @@ function closeProtectionGuide(){
   $('protectionBackdrop').hidden=true;
   renderSafetyControls();
 }
+function showUpdateDialog(data){
+  state.releaseUrl=data.releaseUrl;
+  state.updateCandidateVersion=data.latestVersion;
+  state.skippedUpdateVersion=data.skippedVersion||'';
+  $('updateDialogTitle').textContent=`DeskCare ${data.latestVersion} 업데이트가 나왔어요!`;
+  $('updateDialogCurrent').textContent=`현재 ${data.currentVersion}`;
+  $('updateDialogLatest').textContent=`최신 ${data.latestVersion}`;
+  $('skipThisVersion').checked=data.skippedVersion===data.latestVersion;
+  $('updateNow').href=data.releaseUrl;
+  $('updateDialogBackdrop').hidden=false;
+  $('updateLater').focus();
+}
+async function closeUpdateDialog(){
+  if($('updateDialogBackdrop').hidden)return;
+  const later=$('updateLater');
+  later.disabled=true;
+  try {
+    const desired=$('skipThisVersion').checked?state.updateCandidateVersion:'';
+    if(desired!==state.skippedUpdateVersion){
+      const saved=await api('/api/updates/skip','POST',{version:state.updateCandidateVersion,skip:!!desired});
+      state.skippedUpdateVersion=saved.skippedVersion||'';
+    }
+    $('updateDialogBackdrop').hidden=true;
+    if(desired)toast(`${state.updateCandidateVersion} 버전은 건너뜁니다. 이후 새 버전은 알려드려요.`);
+  }catch(e){toast(`업데이트 설정을 저장하지 못했습니다: ${e.message}`,true)}
+  finally{later.disabled=false;}
+}
 async function checkUpdates(manual=false){
   if(state.checkingUpdates)return;
   state.checkingUpdates=true;
@@ -89,12 +116,13 @@ async function checkUpdates(manual=false){
       return;
     }
     if(data.updateAvailable && /^https:\/\/github\.com\/musclecat091029\/desk_care\/releases\/tag\/v?\d+\.\d+(?:\.\d+)?$/.test(data.releaseUrl||'')){
-      state.releaseUrl=data.releaseUrl;
-      $('updateBannerTitle').textContent=`DeskCare ${data.latestVersion} 업데이트가 나왔어요`;
-      $('updateBannerDetail').textContent=`현재 ${data.currentVersion} · GitHub 릴리스에 실행 파일 등록 확인`;
-      const dismissed=(()=>{try{return sessionStorage.getItem('deskcare.dismissedUpdate')}catch(_){return null}})();
-      if(manual||dismissed!==data.latestVersion)$('updateBanner').hidden=false;
-      if(manual)toast(`새 버전 ${data.latestVersion}을 확인했습니다.`);
+      // Automatic startup checks respect the persistent per-version dismissal.
+      // Manual checks always offer a way to reverse a previously skipped version.
+      if(manual||data.skippedVersion!==data.latestVersion){
+        showUpdateDialog(data);
+      }else{
+        $('updateDialogBackdrop').hidden=true;
+      }
     }else if(manual){toast(`현재 최신 버전(${data.currentVersion})을 사용 중입니다.`);}
   }catch(e){if(manual)toast('업데이트 확인 실패: '+e.message,true)}
   finally{state.checkingUpdates=false;$('checkUpdates').disabled=false;}
@@ -137,6 +165,13 @@ function renderSafetyControls(){
   $('safetyModeDetail').textContent=busy?'파일 검사 중 · 완료 후 바로 변경 가능 (재실행 불필요)':state.autoProtectionEnabled?'자동 보호 적용 중 · 변경 즉시 반영':'추가 자동 보호 해제됨 · 변경 즉시 반영';
   document.querySelector('.safety-settings').classList.toggle('relaxed',!state.autoProtectionEnabled);
   $('protectionGuide').textContent=state.autoProtectionEnabled?'보호 해제 안내 ↗':'보호 다시 켜기';
+  // Keep the auto-protection control visible even while browsing lower pages.
+  const quick=$('protectionQuickToggle');
+  quick.disabled=!!busy;
+  quick.setAttribute('aria-pressed',String(state.autoProtectionEnabled));
+  quick.setAttribute('aria-label',busy?'파일 검사 중입니다. 완료 후 자동 보호를 전환할 수 있습니다':state.autoProtectionEnabled?'자동 보호 켜짐. 누르면 보호 해제 안내를 엽니다':'자동 보호 꺼짐. 누르면 즉시 켭니다');
+  quick.title=busy?'파일 검사 완료 후 전환 가능 · 재실행 불필요':'자동 보호 켜기/끄기 · 재실행 불필요';
+  $('protectionQuickLabel').textContent=state.autoProtectionEnabled?'자동 보호: 켜짐':'자동 보호: 꺼짐';
 }
 async function updateProtectionMode(enabled){
   // Relaxing protection requires an explicit, accessible in-app confirmation.
@@ -339,6 +374,7 @@ function bindUI(){
     if(state.page==='cleanup')refreshCleanup();
   });
   $('enableAutoProtection').addEventListener('change',e=>updateProtectionMode(e.target.checked));
+  $('protectionQuickToggle').addEventListener('click',()=>updateProtectionMode(!state.autoProtectionEnabled));
   $('protectionGuide').addEventListener('click',()=>state.autoProtectionEnabled?openProtectionGuide():updateProtectionMode(true));
   $('protectionAcknowledge').addEventListener('change',e=>$('protectionConfirm').disabled=!e.target.checked);
   $('protectionCancel').addEventListener('click',closeProtectionGuide);
@@ -351,6 +387,18 @@ function bindUI(){
   $('themeToggle').addEventListener('click',()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
   $('checkUpdates').addEventListener('click',()=>checkUpdates(true));
   $('openRelease').addEventListener('click',()=>{if(state.releaseUrl)window.open(state.releaseUrl,'_blank','noopener,noreferrer')});
+  $('updateLater').addEventListener('click',()=>closeUpdateDialog());
+  $('updateNow').addEventListener('click',()=>{
+    // Open the release link immediately. Store the checkbox state afterwards;
+    // otherwise asynchronous API calls could cause popup blockers.
+    const wanted=$('skipThisVersion').checked?state.updateCandidateVersion:'';
+    if(wanted!==state.skippedUpdateVersion){
+      api('/api/updates/skip','POST',{version:state.updateCandidateVersion,skip:!!wanted})
+        .then(d=>{state.skippedUpdateVersion=d.skippedVersion||'';})
+        .catch(e=>toast('건너뛰기 저장 실패: '+e.message,true));
+    }
+    $('updateDialogBackdrop').hidden=true;
+  });
   $('dismissUpdate').addEventListener('click',()=>{
     $('updateBanner').hidden=true;
     try{sessionStorage.setItem('deskcare.dismissedUpdate',$('updateBannerTitle').textContent.match(/\d+\.\d+(?:\.\d+)?/)?.[0]||'')}catch(_){}
@@ -399,7 +447,7 @@ function bindUI(){
   for(const id of ['fileTableBody','cleanTableBody','duplicateGroups'])$(id).addEventListener('click',e=>{const b=e.target.closest('.file-open');if(b){e.preventDefault();reveal(b.dataset.id)}});
   $('dialogCancel').addEventListener('click',()=>closeDialog(false));$('dialogConfirm').addEventListener('click',()=>closeDialog(true));
   $('confirmBackdrop').addEventListener('click',e=>{if(e.target===$('confirmBackdrop'))closeDialog(false)});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('confirmBackdrop').hidden)closeDialog(false);if(!$('protectionBackdrop').hidden)closeProtectionGuide()}});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('confirmBackdrop').hidden)closeDialog(false);if(!$('protectionBackdrop').hidden)closeProtectionGuide();if(!$('updateDialogBackdrop').hidden)closeUpdateDialog()}});
   $('exitTop').addEventListener('click',()=>$('exitApp').click());
   $('exitApp').addEventListener('click',async()=>{
     if(!confirm('DeskCare를 종료할까요? 파일 분석도 함께 중단됩니다.'))return;
@@ -407,7 +455,7 @@ function bindUI(){
   });
 }
 function handleSelection(e){if(!e.target.matches('.file-check')||e.target.disabled)return;if(e.target.checked)state.selected.add(e.target.dataset.id);else state.selected.delete(e.target.dataset.id);syncSelections()}
-async function init(){initTheme();bindUI();try{await registerSession();await loadOverview();checkUpdates(false);}catch(e){toast('앱에 연결하지 못했습니다: '+e.message,true)}
+async function init(){initTheme();bindUI();try{await registerSession();checkUpdates(false);await loadOverview();}catch(e){toast('앱에 연결하지 못했습니다: '+e.message,true)}
   setInterval(()=>{if(sessionIsOpen&&!exitRequested)api('/api/session/ping','POST',{id:sessionID}).catch(e=>console.warn('세션 유지 실패:',e.message));},2500);
   setInterval(()=>{if(sessionIsOpen&&!exitRequested&&document.visibilityState!=='hidden'&&Date.now()-state.lastUpdateCheck>=24*60*60*1000)checkUpdates(false)},60*60*1000);
   setInterval(async()=>{

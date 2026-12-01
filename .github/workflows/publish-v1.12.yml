@@ -1,0 +1,88 @@
+name: Publish DeskCare 1.12
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/publish-v1.12.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-publish:
+    if: github.repository == 'musclecat091029/desk_care' && github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    timeout-minutes: 25
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Test file protection and updates
+        shell: pwsh
+        run: |
+          $testTmp = Join-Path $env:RUNNER_TEMP 'deskcare-tests'
+          New-Item -ItemType Directory -Force -Path $testTmp | Out-Null
+          $env:TMP = $testTmp
+          $env:TEMP = $testTmp
+          go test ./...
+          go vet ./...
+          node --check ui/app.js
+
+      - name: Build unsigned Windows executable with cat icon
+        shell: cmd
+        run: call build_windows.bat
+
+      - name: Verify executable and create checksums
+        shell: pwsh
+        run: |
+          $exe = 'deskcare_window_1.12.exe'
+          if (-not (Test-Path $exe)) { throw 'Windows executable missing' }
+          $bytes = [System.IO.File]::ReadAllBytes($exe)
+          if ($bytes.Length -lt 1000 -or $bytes[0] -ne 0x4D -or $bytes[1] -ne 0x5A) { throw 'Invalid Windows executable' }
+          $sha = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$sha  $exe" | Set-Content -Path SHA256SUMS.txt -Encoding ascii
+
+      - name: Save download ZIP even when Releases are not writable
+        uses: actions/upload-artifact@v4
+        with:
+          name: deskcare-1.12-windows
+          path: |
+            deskcare_window_1.12.exe
+            SHA256SUMS.txt
+          if-no-files-found: error
+
+      - name: Publish v1.12 as unsigned prerelease
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view v1.12 *> $null
+          if ($LASTEXITCODE -eq 0) {
+            Write-Host 'v1.12 release already exists, not overwriting it.'
+            exit 0
+          }
+          @'
+          DeskCare 1.12 — Windows 10/11 (64-bit)
+
+          변경 사항:
+          - 자동 보호 사용 및 보호 항목 표시 스위치를 삭제하지 않고 유지
+          - 사이드바에 항상 보이는 '자동 보호: 켜짐/꺼짐' 버튼 추가
+          - 보호 변경은 재실행 없이 즉시 반영, 완료한 중복 검사는 자동 재검사
+          - 실행 시 GitHub 새 버전 확인 후 업데이트 안내창과 링크 표시
+          - '이 버전 건너뛰기' 체크박스: Windows 사용자 설정에 저장
+          - 다음 최신 버전은 다시 알림, 수동 확인으로 건너뛰기 해제 가능
+
+          코드 서명 없는 사전 출시입니다. SmartScreen 경고 가능.
+          실기기 보안·안정성 종합 검증은 완료되지 않았습니다.
+          중요한 파일은 백업 후 사용하세요.
+          '@ | Set-Content -Path RELEASE_NOTES.txt -Encoding utf8
+          gh release create v1.12 deskcare_window_1.12.exe SHA256SUMS.txt --target $env:GITHUB_SHA --title 'DeskCare 1.12' --notes-file RELEASE_NOTES.txt --prerelease
+          if ($LASTEXITCODE -ne 0) { throw 'GitHub Releases creation failed; EXE is available in Actions Artifacts. Check repository workflow write permissions.' }

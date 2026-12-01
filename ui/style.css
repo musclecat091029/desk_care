@@ -53,7 +53,7 @@
 #page-files .table-toolbar .search-wrap{flex-basis:280px}
 #page-files .table-toolbar .select-control{flex:0 1 auto}
 
-/* DeskCare 0.10 — warm white paper surface, clear dark mode; original sidebar and icon retained. */
+/* DeskCare 1.10 — warm white paper surface, clear dark mode; original sidebar and icon retained. */
 :root {
   --paper-bg: #f7f6f2;
   --paper-surface: #fffefa;
@@ -184,3 +184,34 @@ html[data-theme="dark"] .file-table td.right strong,html[data-theme="dark"] .app
 html[data-theme="dark"] .page-btn:hover,html[data-theme="dark"] .btn-light:hover {background:#344663}
 @media(max-width:1200px){.top-right{flex-wrap:wrap;justify-content:flex-end}.top-action{padding:6px 9px}.topbar{height:auto;min-height:84px;padding:12px 0;gap:10px}}
 @media(prefers-reduced-motion:reduce){.category-card,.toggle-track,.toggle-track:after{transition:none}}
+
+/* DeskCare 1.12: launch-time update choice and persistent skip-version option */
+.update-dialog{width:min(475px,100%);padding:34px;border-radius:20px}
+.update-dialog-icon{width:51px;height:51px;display:grid;place-items:center;border-radius:14px;background:#e9eafe;color:#5762d7;font-size:26px;font-weight:800}
+.update-eyebrow{font-size:10px;font-weight:850;letter-spacing:2.2px;color:#6c72d5;margin-top:18px}
+.update-dialog h2{margin:8px 0 7px;letter-spacing:-.45px}
+.update-dialog p{margin:0 0 19px;line-height:1.7}
+.update-version-box{display:flex;align-items:center;justify-content:center;gap:14px;padding:14px 12px;border:1px solid #e6e8f2;background:#f7f7fd;border-radius:12px;color:#66728a;font-size:13px}
+.update-version-box strong{color:#5263dc;font-size:15px}
+.update-skip-option{margin:17px 0 21px;padding:13px 14px;display:flex;gap:10px;align-items:flex-start;border:1px solid #e7eaf2;border-radius:12px;background:#fbfcff;cursor:pointer}
+.update-skip-option input{margin-top:3px;width:17px;height:17px;accent-color:#626ce3;flex-shrink:0}
+.update-skip-option strong{display:block;color:#34425c;font-size:12px;margin-bottom:4px}
+.update-skip-option small{display:block;color:#8a97aa;line-height:1.6;font-size:11px}
+.update-dialog .dialog-actions{flex-wrap:wrap}
+.update-dialog .dialog-actions a{text-decoration:none;font-size:12px}
+html[data-theme="dark"] .update-dialog-icon{background:#2d335b;color:#aeb8ff}
+html[data-theme="dark"] .update-version-box,html[data-theme="dark"] .update-skip-option{background:#202d41;border-color:#3b4b62}
+html[data-theme="dark"] .update-version-box{color:#b0bdd4}
+html[data-theme="dark"] .update-version-box strong{color:#bac1ff}
+html[data-theme="dark"] .update-skip-option strong{color:#e0e7f5}
+html[data-theme="dark"] .update-skip-option small{color:#aebbd0}
+@media(prefers-reduced-motion:reduce){.update-dialog{animation:none}}
+
+/* Persistent, always-visible protection control in the fixed sidebar. */
+.protection-quick{margin-top:14px;border:1px solid #405171;background:#273552;color:#e4ebff;gap:12px}
+.protection-quick .nav-icon{font-size:17px}
+.protection-quick:hover{background:#33456c;color:white}
+.protection-quick[aria-pressed="false"]{border-color:#94714e;background:#41372f;color:#ffdfb6}
+.protection-quick:focus-visible{outline:2px solid #aeb7ff;outline-offset:2px}
+.protection-quick:disabled{opacity:.72;cursor:not-allowed}
+@media(max-width:940px){.protection-quick{justify-content:center;padding:12px}}

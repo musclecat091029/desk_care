@@ -20,11 +20,14 @@
       <button class="nav-item" data-page="cleanup"><span class="nav-icon">✧</span><span>스마트 정리</span></button>
       <button class="nav-item" data-page="apps"><span class="nav-icon">▦</span><span>설치된 앱</span></button>
     </nav>
+    <button class="nav-item protection-quick" type="button" id="protectionQuickToggle" aria-pressed="true" aria-label="자동 보호 켜짐. 누르면 보호 해제 안내를 엽니다" title="자동 보호 켜기/끄기 (재실행 불필요)">
+      <span class="nav-icon" aria-hidden="true">🛡</span><span id="protectionQuickLabel">자동 보호: 켜짐</span>
+    </button>
     <div class="side-space"></div>
     <div class="side-tip"><div class="side-tip-icon">☁</div><strong>내 파일 보호 모드</strong><p>시스템·프로그램 경로는 항상 보호됩니다. 선택한 일반 파일의 추가 보호는 오른쪽 스위치에서 설정합니다.</p></div>
     <button class="nav-item exit-button" id="exitApp" title="백그라운드 프로세스까지 완전히 종료합니다"><span class="nav-icon">⏻</span><span>DeskCare 완전 종료</span></button>
     <div class="exit-hint">DeskCare 창의 X를 누르면 프로그램도 완전히 종료됩니다.</div>
-    <div class="side-version">DESKCARE 1.11 SAFE · WINDOWS</div>
+    <div class="side-version">DESKCARE 1.12 SAFE · WINDOWS</div>
   </aside>
 
   <main class="main-content">
@@ -91,8 +94,22 @@
       <div class="app-insights"><div class="panel insight"><span>등록된 앱</span><strong id="appCount">—</strong><small>Windows 레지스트리 기준</small></div><div class="panel insight"><span>용량이 표시된 앱의 합계</span><strong id="appSize">—</strong><small>제조사가 등록한 추정치</small></div><div class="panel insight note"><span>알아두세요</span><p>Windows가 설치 위치를 등록하지 않았거나 경로가 사라진 앱은 ‘경로 미제공’ 또는 ‘경로 없음’으로 표시합니다.</p></div></div>
       <div class="panel table-panel"><div class="table-toolbar"><div class="search-wrap"><span>⌕</span><input id="appsSearch" placeholder="앱 이름, 게시자 또는 설치 경로 검색" autocomplete="off" /></div><select id="appsSort" class="select-control"><option value="size">용량 큰 순</option><option value="name">이름 순</option></select></div><div class="table-scroll"><table class="file-table app-table"><thead><tr><th>앱 이름</th><th>게시자</th><th>설치 경로</th><th class="right">등록 용량</th></tr></thead><tbody id="appsTableBody"></tbody></table></div></div>
     </section>
-    <footer class="app-footer">DeskCare SAFE 1.11 · 중요 시스템 경로는 항상 보호 · 자동 삭제 없음 · Windows 휴지통 사용</footer>
+    <footer class="app-footer">DeskCare SAFE 1.12 · 중요 시스템 경로는 항상 보호 · 자동 삭제 없음 · Windows 휴지통 사용</footer>
   </main>
+</div>
+<div class="dialog-backdrop update-backdrop" id="updateDialogBackdrop" hidden>
+  <div class="dialog update-dialog" role="dialog" aria-modal="true" aria-labelledby="updateDialogTitle" aria-describedby="updateDialogDesc">
+    <span class="update-dialog-icon" aria-hidden="true">↗</span>
+    <div class="update-eyebrow">DESKCARE UPDATE</div>
+    <h2 id="updateDialogTitle">새로운 버전이 나왔어요!</h2>
+    <p id="updateDialogDesc">GitHub에 새 실행 파일이 등록되었습니다. 업데이트하시겠어요?</p>
+    <div class="update-version-box"><span id="updateDialogCurrent">현재 버전</span><span aria-hidden="true">→</span><strong id="updateDialogLatest">새 버전</strong></div>
+    <label class="update-skip-option" for="skipThisVersion">
+      <input type="checkbox" id="skipThisVersion">
+      <span><strong>이 버전 건너뛰기</strong><small>선택하고 ‘나중에’를 누르면 이 버전은 다시 알리지 않아요. 더 새 버전이 나오면 다시 안내합니다.</small></span>
+    </label>
+    <div class="dialog-actions"><button id="updateLater" class="btn btn-light" type="button">나중에</button><a id="updateNow" class="btn btn-primary" href="https://github.com/musclecat091029/desk_care/releases" target="_blank" rel="noopener noreferrer">업데이트 페이지 열기 ↗</a></div>
+  </div>
 </div>
 <div class="dialog-backdrop" id="protectionBackdrop" hidden>
   <div class="dialog protect-dialog" role="dialog" aria-modal="true" aria-labelledby="protectionDialogTitle" aria-describedby="protectionDialogDesc">

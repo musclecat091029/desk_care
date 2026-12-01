@@ -16,7 +16,7 @@ import (
 
 // AppVersion is the version embedded in this binary. GitHub releases are
 // informational only: DeskCare never installs or runs a remote executable.
-const AppVersion = "1.11"
+const AppVersion = "1.12"
 const releaseAPI = "https://api.github.com/repos/musclecat091029/desk_care/releases?per_page=15"
 const releasePagePrefix = "https://github.com/musclecat091029/desk_care/releases/tag/"
 
@@ -26,6 +26,7 @@ type updateStatus struct {
 	CurrentVersion  string `json:"currentVersion"`
 	LatestVersion   string `json:"latestVersion"`
 	UpdateAvailable bool   `json:"updateAvailable"`
+	SkippedVersion  string `json:"skippedVersion,omitempty"`
 	ReleaseURL      string `json:"releaseUrl,omitempty"`
 	PublishedAt     string `json:"publishedAt,omitempty"`
 	Notes           string `json:"notes,omitempty"`
@@ -83,7 +84,7 @@ func inspectReleases(ctx context.Context, client *http.Client, endpoint string) 
 	if err != nil {
 		return result, err
 	}
-	req.Header.Set("User-Agent", "DeskCare-UpdateChecker/1.11")
+	req.Header.Set("User-Agent", "DeskCare-UpdateChecker/1.12")
 	req.Header.Set("Accept", "application/vnd.github+json")
 	resp, err := client.Do(req)
 	if err != nil {
@@ -111,9 +112,9 @@ func inspectReleases(ctx context.Context, client *http.Client, endpoint string) 
 		if !valid {
 			continue
 		}
-		// Releases from other version lines are not updates. A previous v2.0
-		// build and the mistaken v0.10 release must not override v1.11.
-		if v[0] != current[0] {
+		// Only announce updates in the 1.x release series. Historical v2.0
+		// and accidental v0.10 must not override the current 1.12 line.
+		if current[0] == 1 && v[0] != 1 {
 			continue
 		}
 		short := fmt.Sprintf("%d.%d", v[0], v[1])
@@ -157,7 +158,9 @@ func (m *Manager) checkForUpdates(w http.ResponseWriter, r *http.Request) {
 	updateCache.Lock()
 	defer updateCache.Unlock()
 	if !updateCache.checkedAt.IsZero() && time.Since(updateCache.checkedAt) < 6*time.Hour {
-		jsonResponse(w, 200, updateCache.result)
+		cached := updateCache.result
+		cached.SkippedVersion = m.readSkippedUpdate()
+		jsonResponse(w, 200, cached)
 		return
 	}
 	client := &http.Client{Timeout: 7 * time.Second, CheckRedirect: func(_ *http.Request, _ []*http.Request) error { return http.ErrUseLastResponse }}
@@ -169,5 +172,6 @@ func (m *Manager) checkForUpdates(w http.ResponseWriter, r *http.Request) {
 	}
 	updateCache.result = status
 	updateCache.checkedAt = time.Now()
+	status.SkippedVersion = m.readSkippedUpdate()
 	jsonResponse(w, 200, status)
 }
